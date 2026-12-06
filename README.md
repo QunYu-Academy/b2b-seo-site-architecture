@@ -1,6 +1,6 @@
 # 外贸 B2B 网站架构规划 Skill
 
-群鱼学院 · `v0.11.0` · `$b2b-seo-site-architecture`
+群鱼学院 · `v0.12.0` · `$b2b-seo-site-architecture`
 
 给准备新建或改版外贸独立站的工厂、贸易公司和建站团队。把产品目录、关键词原表和同行页面数据交给 Codex，它会规划网站要建哪些页、每页回答什么采购问题、关键词由哪个页面和内容模块承接，并交付可逐页确认的工作台。
 
@@ -10,11 +10,11 @@
 
 ```text
 请用 $skill-installer 安装群鱼学院的外贸 B2B 网站架构规划 Skill。
-https://github.com/QunYu-Academy/b2b-seo-site-architecture/tree/v0.11.0/skills/b2b-seo-site-architecture
-请核对版本是 0.11.0，安装完成后告诉我如何调用。此次只安装。
+https://github.com/QunYu-Academy/b2b-seo-site-architecture/tree/v0.12.0/skills/b2b-seo-site-architecture
+请核对版本是 0.12.0，安装完成后告诉我如何调用。此次只安装。
 ```
 
-离线安装时，下载并解压 ZIP，把整个 `b2b-seo-site-architecture` 文件夹放进 Codex 使用的用户 Skill 目录。内置安装器默认使用 `~/.codex/skills/`，配置了 `CODEX_HOME` 时使用该目录下的 `skills/`。安装后可打开新会话，用 `$b2b-seo-site-architecture` 调用。[安装 ZIP](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.11.0/b2b-seo-site-architecture-0.11.0.zip) · [SHA-256 校验文件](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.11.0/b2b-seo-site-architecture-0.11.0.zip.sha256)
+离线安装时，下载并解压 ZIP，把整个 `b2b-seo-site-architecture` 文件夹放进 Codex 使用的用户 Skill 目录。内置安装器默认使用 `~/.codex/skills/`，配置了 `CODEX_HOME` 时使用该目录下的 `skills/`。安装后可打开新会话，用 `$b2b-seo-site-architecture` 调用。[安装 ZIP](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.12.0/b2b-seo-site-architecture-0.12.0.zip) · [SHA-256 校验文件](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.12.0/b2b-seo-site-architecture-0.12.0.zip.sha256)
 
 本 Skill 可独立安装。脚本使用 Python 3.11 或更新版本的标准库。同行页面实访需要可用的浏览器。已有的 Ahrefs 或 Semrush 导出可以直接使用，也可先从企业介绍和产品目录做起。
 
@@ -22,7 +22,12 @@ https://github.com/QunYu-Academy/b2b-seo-site-architecture/tree/v0.11.0/skills/b
 
 ## 英文站与小语种站怎么衔接
 
-先在英文站项目按下面两步规划。做完英文站后，用[小语种市场与建站规划](https://github.com/QunYu-Academy/b2b-seo-local-market)生成交接清单。将目标站文件夹作为独立的 Codex 项目打开，重新收集当地四类原表。网站架构仍用本 Skill，按当地买家的需求决定哪些页面保留、拆分、合并或新增。菜单、面包屑和设计简报里的前台文字使用目标语，中文说明留给审稿人。
+先按英文站课程完成建站和 On-page。用[小语种市场与建站规划](https://github.com/QunYu-Academy/b2b-seo-local-market)在独立目标项目建四个目录，用 Codex 全量翻译并核对可编辑预览 A。当地词库和四类原表齐备后，本 Skill 连用两次。
+
+1. **独立规划 B。** 复用当地词号。先核 02 的可比同行，以 01 与 03 补漏，再按 03 的具体排名网址查 04 和当地实页。按采购任务交付当地需求清单，区分页、章节、筛选、参数、暂缓或排除。暂时放下英文导航。
+2. **融合为 C。** 通过英文页号和 A 当前记录对照 B。逐页列保留、改造、新增、拆并与去向。交一份工作台，分别确认结构和 SEO，采用后生成差异报告。多页同组时逐页分配需求，避免重复承接。按差异在 A 上改结构，回读后再做 On-page。
+
+[四类数据怎么合、每页怎么分、如何检查采用版](skills/b2b-seo-site-architecture/references/translation-fusion.md)
 
 ## 第一步登记项目资料
 
