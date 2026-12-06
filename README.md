@@ -1,8 +1,10 @@
 # 外贸 B2B 网站架构规划 Skill
 
-群鱼学院 · `v0.12.0` · `$b2b-seo-site-architecture`
+群鱼学院 · `v0.13.0` · `$b2b-seo-site-architecture`
 
 给准备新建或改版外贸独立站的工厂、贸易公司和建站团队。把产品目录、关键词原表和同行页面数据交给 Codex，它会规划网站要建哪些页、每页回答什么采购问题、关键词由哪个页面和内容模块承接，并交付可逐页确认的工作台。
+
+已有译站和当地词库时，第一轮按当地材料核需求，第二轮对照英文来源与译站记录。先看中文逐页核对表，再到同一工作台分开选「要建」和「安排优化」。例如原类目补比较区，原型号只做 SEO，询价页保留。确认采用后才生成差异文件。
 
 ## 安装到 Codex
 
@@ -10,11 +12,11 @@
 
 ```text
 请用 $skill-installer 安装群鱼学院的外贸 B2B 网站架构规划 Skill。
-https://github.com/QunYu-Academy/b2b-seo-site-architecture/tree/v0.12.0/skills/b2b-seo-site-architecture
-请核对版本是 0.12.0，安装完成后告诉我如何调用。此次只安装。
+https://github.com/QunYu-Academy/b2b-seo-site-architecture/tree/v0.13.0/skills/b2b-seo-site-architecture
+请核对版本是 0.13.0，安装完成后告诉我如何调用。此次只安装。
 ```
 
-离线安装时，下载并解压 ZIP，把整个 `b2b-seo-site-architecture` 文件夹放进 Codex 使用的用户 Skill 目录。内置安装器默认使用 `~/.codex/skills/`，配置了 `CODEX_HOME` 时使用该目录下的 `skills/`。安装后可打开新会话，用 `$b2b-seo-site-architecture` 调用。[安装 ZIP](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.12.0/b2b-seo-site-architecture-0.12.0.zip) · [SHA-256 校验文件](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.12.0/b2b-seo-site-architecture-0.12.0.zip.sha256)
+离线安装时，下载并解压 ZIP，把整个 `b2b-seo-site-architecture` 文件夹放进 Codex 使用的用户 Skill 目录。内置安装器默认使用 `~/.codex/skills/`，配置了 `CODEX_HOME` 时使用该目录下的 `skills/`。安装后可打开新会话，用 `$b2b-seo-site-architecture` 调用。[安装 ZIP](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.13.0/b2b-seo-site-architecture-0.13.0.zip) · [SHA-256 校验文件](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.13.0/b2b-seo-site-architecture-0.13.0.zip.sha256)
 
 本 Skill 可独立安装。脚本使用 Python 3.11 或更新版本的标准库。同行页面实访需要可用的浏览器。已有的 Ahrefs 或 Semrush 导出可以直接使用，也可先从企业介绍和产品目录做起。
 
@@ -69,7 +71,7 @@ https://github.com/QunYu-Academy/b2b-seo-site-architecture/tree/v0.12.0/skills/b
 ## 拿到结果后怎样操作
 
 1. 打开 Codex 给出的工作台地址。点页面名，查看主辅词、内容模块、竞品 URL、拆并理由和业务资料缺口。
-2. 对每页选择「要建」「不建」或「待定」，单独安排「做 SEO」。页面不单独建设时，可以指定承接页及小节，也可以记录暂缓。
+2. 对每页选择「要建」「不建」或「待定」，单独安排「安排优化」。页面不单独建设时，可以指定承接页及小节，也可以记录暂缓。
 3. 审阅后告诉 Codex 采用哪版。新增产品或同行资料时，保留已采用版本，另生成修订草案供比较。
 4. 继续建站或优化时，在同一个项目提供要用的工作台地址或页号。协作工具可按实际实施结果回写对应进度。
 

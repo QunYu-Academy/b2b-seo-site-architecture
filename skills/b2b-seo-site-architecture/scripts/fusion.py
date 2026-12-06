@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import hashlib
 import json
 import re
 import sys
@@ -93,7 +95,8 @@ def merge(a: Row, b: Row, links: Row, c: Row) -> Row:
                 "已有译页，请指出复用记录或填写 replace_reason")
         reason = text(group, "reason")
         bindings = bind_needs(group, final, right)
-        groups.append({"relation": relation(left, right), "a": left, "b": right, "c": final,
+        groups.append({"sources": [source[i] for i in left], "needs": [need[i] for i in right],
+                       "relation": relation(left, right), "a": left, "b": right, "c": final,
                        "needs_by_page": bindings, "reason": reason, "reuse": reuse, "replace_reason": group.get("replace_reason", ""),
                        "unassigned_records": [i for i in left if i not in reuse.values()]})
         for key in final:
@@ -105,11 +108,14 @@ def merge(a: Row, b: Row, links: Row, c: Row) -> Row:
             prior = source[str(reuse[key])] if key in reuse else {}
             require(bool(prior) or page.get("page_action") not in {"reuse", "revise"},
                     f"{key} 是已有页，须核对并绑定目标记录")
+            require(not prior or page.get("page_action") != "new",
+                    f"{key} 已绑定译页，核实后改用 reuse 或 revise，避免重建")
             seo = page.get("seo_eligible") is True and page.get("seo_decision") == "requested"
             require(bool(prior) or build or not seo, "SEO 已选但记录未映射，请核实目标页")
             action = ("update" if prior else "create") if build else ("keep" if prior else "defer")
             decisions.append({"id": key, "url": text(page, "url"), "parent_id": page.get("parent_id", ""),
                               "action": action, "reason": reason, "a_id": prior.get("id", ""),
+                              "source_url": prior.get("source_url", ""), "page_action": page.get("page_action", ""),
                               "record": prior.get("record", ""), "preview": prior.get("url", ""),
                               "b": bindings[key], "local_demand": [need[i] for i in bindings[key]],
                               "primary_keyword": page.get("primary_keyword", ""),
@@ -126,27 +132,73 @@ def merge(a: Row, b: Row, links: Row, c: Row) -> Row:
             "held": [r for r in items if r["status"] == "hold"],
             "build": [r["id"] for r in decisions if r["decision"] == "build"],
             "seo": [r["id"] for r in decisions if r["seo_eligible"]],
+            "waiting": [r["id"] for r in decisions if r["seo_decision"] == "requested" and not r["seo_eligible"]],
             "note": "仅为采用版的差异预览。未复用记录保留原状，写入前重读勾选与目标站。无删除、发布或 SEO 完成授权。"}
+
+
+def comparison(report: Row, path: Path) -> None:
+    """A review sheet for people. Never used as an executable schedule."""
+    labels = {"reuse": "复用", "revise": "调整原页", "new": "拟新增"}
+    pages = index(records(report, "pages"))
+    with path.open("x", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(["只读核对 · 版本", "英文来源 → 译站记录与预览", "当地需求及依据", "目标页", "目标网址",
+                         "主词", "页面处理", "建页选择", "SEO 排期", "理由"])
+        def emit(*cells: object) -> None:
+            values = [str(cell) for cell in cells]
+            writer.writerow(["'" + v if v.lstrip().startswith(("=", "+", "-", "@")) else v for v in values])
+
+        for group in records(report, "groups"):
+            sources = index(records(group, "sources"))
+            for key in [*strings(group, "c"), ""]:
+                row = pages[key] if key else {}
+                left = [str(row["a_id"])] if row.get("a_id") else [] if key else strings(group, "unassigned_records")
+                needs = records(row, "local_demand") if key else [] if group["c"] else records(group, "needs")
+                if not key and not left and not needs:
+                    continue
+                origin = " | ".join(f"{i} {sources[i].get('source_url', '')} → {sources[i]['record']} {sources[i]['url']}"
+                                    for i in left)
+                tasks = " | ".join(f"{r['id']} {r['intent']}（{r['evidence']}）" for r in needs)
+                emit(report["revision_id"], origin, tasks, key, row.get("url", ""), row.get("primary_keyword", ""),
+                     labels.get(str(row.get("page_action")), "核实旧记录或暂缓"),
+                     {"build": "要建", "skip": "不建", "pending": "待定"}.get(str(row.get("decision")), "—"),
+                     "安排优化" if row.get("seo_decision") == "requested" else "暂不安排",
+                     group["reason"])
+        for item in records(report, "held"):
+            emit(report["revision_id"], str(item["id"]) + " " + str(item.get("source_url", "")),
+                 "", "", "", "", "翻译暂缓", "—", "—", item.get("reason", ""))
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("a", "b", "links", "workbench", "out"):
         parser.add_argument("--" + arg, required=True)
+    parser.add_argument("--preview", action="store_true", help="导出草案或采用版的中文核对表，不生成执行文件")
     args = parser.parse_args()
     root = Path.cwd().resolve()
     try:
         folder = local_path(root, args.workbench)
         revisions = read_revisions(root, local_file(root, "AGENTS.md").read_text(encoding="utf-8-sig"))
         registration = revisions.get(folder / INDEX)
-        require(registration is not None and registration[0] == "adopted", "请指定本项目已采用的 C 工作台")
-        a, b, links = [obj(json.loads(local_file(root, path).read_bytes())) for path in (args.a, args.b, args.links)]
+        roles = {"draft", "adopted"} if args.preview else {"adopted"}
+        require(registration is not None and registration[0] in roles,
+                "请指定已登记的草案或采用版" if args.preview else "请指定本项目已采用的 C 工作台")
+        inputs = [local_file(root, path) for path in (args.a, args.b, args.links)]
+        raw = [p.read_bytes() for p in inputs]
+        a, b, links = [obj(json.loads(content)) for content in raw]
         report = merge(a, b, links, read_handoff(folder))
         report["workbench"] = folder.relative_to(root).as_posix()
+        if args.preview:
+            require(args.out.lower().endswith(".csv"), "只读核对表使用 .csv")
+            comparison(report, local_path(root, args.out))
+            print("只读核对表", args.out, "版本", report["revision_id"], "未采用、未执行任何变更")
+            return 0
+        report["inputs"] = [{"path": p.relative_to(root).as_posix(), "sha256": hashlib.sha256(data).hexdigest()}
+                            for p, data in zip(inputs, raw, strict=True)]
         with local_path(root, args.out).open("x", encoding="utf-8") as stream:
             json.dump(report, stream, ensure_ascii=False, indent=2)
             stream.write("\n")
-        print("C", report["revision_id"], "建页或改结构", report["build"], "SEO", report["seo"])
+        print("C", report["revision_id"], "建页或改结构", report["build"], "SEO 排期", report["seo"], "等建页确认", report["waiting"])
         return 0
     except (OSError, KeyError, ValueError, TypeError) as exc:
         print(f"无法交接：{exc}", file=sys.stderr)
