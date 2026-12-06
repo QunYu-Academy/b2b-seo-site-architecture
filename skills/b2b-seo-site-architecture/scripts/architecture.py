@@ -16,6 +16,7 @@ from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
 from delivery import collect_analysis, digest
+from library import normalize
 from plan_records import (
     Row as Row, active_design_modules as active_design_modules, index as index, obj as obj,
     optional_records as optional_records, records as records, require as require, strings as strings, text as text,
@@ -31,7 +32,7 @@ from workbench_update import UpdateBase
 from workbench_upgrade import upgrade_workbench
 
 VERSION = "0.5.0"
-TOOL_VERSION = "0.10.1"
+TOOL_VERSION = "0.11.0"
 BILINGUAL_VERSIONS = {"0.4.0", VERSION}
 DESIGN_VERSIONS = {"0.3.0", *BILINGUAL_VERSIONS}
 SUPPORTED_VERSIONS = {"0.1.0", "0.2.0", *DESIGN_VERSIONS}
@@ -74,9 +75,10 @@ def read_keywords(path: Path) -> dict[str, dict[str, str]]:
             require(None not in row and all(v is not None for v in row.values()), "Unequal keyword CSV fields")
             clean = {str(k): str(v) for k, v in row.items()}
             ident = clean["keyword_id"]
-            normalized = " ".join(unicodedata.normalize("NFC", clean["keyword_original"]).casefold().split())
+            normalized = normalize(clean["keyword_original"])
+            legacy = " ".join(unicodedata.normalize("NFC", clean["keyword_original"]).casefold().split())
             require(bool(ident) and ident not in result and bool(normalized), "Duplicate/empty keyword id or text")
-            require(clean["keyword_normalized"] == normalized, "Keyword normalization differs from source contract")
+            require(clean["keyword_normalized"] in {normalized, legacy}, "Keyword normalization differs from source contract")
             key = (normalized, clean["market"], clean["language"])
             require(key not in keys, "Duplicate normalized keyword context")
             keys.add(key)
@@ -346,8 +348,10 @@ def validate(plan: Row, keywords: dict[str, dict[str, str]]) -> Row:
     roots: list[str] = []
     usage: Counter[str] = Counter()
     for ident, page in pages.items():
-        for key in ("name", "name_en", "objective", "cta", "priority", "rationale"):
+        for key in ("name", "objective", "cta", "priority", "rationale"):
             text(page, key)
+        if re.match(r"^en(?:[-_]|$)", text(project, "language"), re.I):
+            text(page, "name_en")
         path = text(page, "path")
         parsed = urlsplit(path)
         require(path.startswith("/") and not path.startswith("//") and not any(
@@ -578,7 +582,7 @@ def validate_bilingual_structure(plan: Row, pages: dict[str, Row], templates: di
     for page in pages.values():
         translated(page, "name")
         if english:
-            require(page["name"] == page["name_en"], "Primary page name must equal name_en for English sites")
+            require(page["name"] == text(page, "name_en"), "Primary page name must equal name_en for English sites")
         translated(page, "cta")
         sections, translations = strings(page, "sections"), strings(page, "sections_zh")
         require(len(sections) == len(translations), "Section translation count differs")
@@ -793,8 +797,10 @@ def design_prompt(plan: Row, page: Row, template: Row) -> str:
              "缺失事实使用明确占位；不补造工厂身份、产能、认证、客户、性能或交期。", "",
              f"页面：{page['path']}；模板：{bilingual(template)} / {page['variant']}；"
              f"目标市场：{project['market']}；网站语言：{project['language']}",
-             "语言规则：按网站目标语言生成访客可见文案。英文站的菜单、页面标题、区块标题、"
-             "产品参数标签、表单、按钮与占位文案均使用英文；中文翻译仅供审阅，不画进英文网站界面。",
+             "语言规则：按网站目标语言生成访客可见文案。菜单、页面标题、区块标题、"
+             "产品参数标签、表单、按钮与占位文案均使用项目目标语。" +
+             ("中文翻译仅供审阅，不画进英文网站界面。" if re.match(r"^en(?:[-_]|$)", str(project["language"]), re.I)
+              else "中文翻译仅供审阅，不画进网站界面。"),
              "资料性质：" + ("MOCK教学模拟，不是真实企业资料。" if project["mode"] == "simulation" else "以已登记资料为准，待补项仍是未知。"),
              f"企业角色：{factory['business_role']}；身份说明：{factory['identity_statement']}",
              f"目标：{page['objective']}", f"读者：{brief['audience']}",
@@ -974,9 +980,13 @@ def compile_architecture(plan_path: Path, keywords_path: Path, out: Path, analys
     ranking_rows = records(plan, "ranking_observations")
 
     def breadcrumbs(page: Row, key: str = "name") -> list[str]:
+        if key == "name_en" and not page.get(key):
+            return []
         chain = [text(page, key)]
         parent = text(page, "parent_id", empty=True)
         while parent:
+            if key == "name_en" and not pages[parent].get(key):
+                return []
             chain.insert(0, text(pages[parent], key))
             parent = text(pages[parent], "parent_id", empty=True)
         return chain

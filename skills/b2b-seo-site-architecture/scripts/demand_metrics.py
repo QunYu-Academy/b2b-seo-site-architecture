@@ -73,9 +73,9 @@ class MetricSnapshots:
                  simulation: bool, locale_policies: list[Row], inherited: dict[Scope, Basis]) -> None:
         default = policy_bases(policy)
         local: dict[Scope, Basis] = {}
-        for row in locale_policies:
-            market, language = text(row, "market"), text(row, "language", empty=True)
-            for metric, basis in policy_bases({k: v for k, v in row.items() if k not in {"market", "language"}}).items():
+        for policy_row in locale_policies:
+            market, language = text(policy_row, "market"), text(policy_row, "language", empty=True)
+            for metric, basis in policy_bases({k: v for k, v in policy_row.items() if k not in {"market", "language"}}).items():
                 key = market, language, metric
                 require(key not in local, f"Duplicate metric_basis_by_locale for {key}")
                 local[key] = basis
@@ -103,9 +103,9 @@ class MetricSnapshots:
             readings = {kid: metric_reading(metric, rows) for kid, rows in members.items()}
             if metric == "volume":
                 pools: dict[str, list[Row]] = defaultdict(list)
-                for reading in readings.values():
-                    if reading["volume_group"] and reading["monthly_volume_state"] == "known":
-                        pools[str(reading["volume_group"])].append(reading)
+                for pool_reading in readings.values():
+                    if pool_reading["volume_group"] and pool_reading["monthly_volume_state"] == "known":
+                        pools[str(pool_reading["volume_group"])].append(pool_reading)
                 for aliases in pools.values():
                     if len({Decimal(str(r["monthly_volume"])) for r in aliases}) > 1:
                         for r in aliases:

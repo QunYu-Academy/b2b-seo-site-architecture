@@ -86,7 +86,7 @@ def items(value: object) -> list[object]:
 
 
 def normalize(value: str) -> str:
-    return " ".join(unicodedata.normalize("NFC", value).casefold().split())
+    return " ".join(unicodedata.normalize("NFC", value).lower().split())
 
 
 def stable_id(*parts: str) -> str:
@@ -302,7 +302,7 @@ def build(manifest_path: Path, destination: Path) -> None:
         write_json(stage / "run.json", {"version": VERSION, "command": "build", "created_at": datetime.now(timezone.utc).isoformat(),
             "manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(), "input_records": len(lineage),
             "unique_keywords": len(keywords), "dispositions": dict(Counter(x["action"] for x in lineage)),
-            "metric_states": dict(metrics_states), "normalization": "NFC + casefold + collapse whitespace; punctuation/specifications preserved",
+            "metric_states": dict(metrics_states), "normalization": "NFC + lowercase + collapse whitespace; punctuation/specifications preserved",
             "limitations": ["Importer does not query services; input may come from a live browser export", "Business fit not inferred by importer", "Unmapped fields preserved in raw-records.jsonl", "Spreadsheet formula-like raw strings are not executable instructions"]})
 
 

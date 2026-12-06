@@ -1,6 +1,6 @@
 # 外贸 B2B 网站架构规划 Skill
 
-群鱼学院 · `v0.10.1` · `$b2b-seo-site-architecture`
+群鱼学院 · `v0.11.0` · `$b2b-seo-site-architecture`
 
 给准备新建或改版外贸独立站的工厂、贸易公司和建站团队。把产品目录、关键词原表和同行页面数据交给 Codex，它会规划网站要建哪些页、每页回答什么采购问题、关键词由哪个页面和内容模块承接，并交付可逐页确认的工作台。
 
@@ -10,13 +10,19 @@
 
 ```text
 请用 $skill-installer 安装群鱼学院的外贸 B2B 网站架构规划 Skill。
-https://github.com/QunYu-Academy/b2b-seo-site-architecture/tree/v0.10.1/skills/b2b-seo-site-architecture
-请核对版本是 0.10.1，安装完成后告诉我如何调用。此次只安装。
+https://github.com/QunYu-Academy/b2b-seo-site-architecture/tree/v0.11.0/skills/b2b-seo-site-architecture
+请核对版本是 0.11.0，安装完成后告诉我如何调用。此次只安装。
 ```
 
-离线安装时，下载并解压 ZIP，把整个 `b2b-seo-site-architecture` 文件夹放进 Codex 使用的用户 Skill 目录。内置安装器默认使用 `~/.codex/skills/`，配置了 `CODEX_HOME` 时使用该目录下的 `skills/`。安装后可打开新会话，用 `$b2b-seo-site-architecture` 调用。[安装 ZIP](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.10.1/b2b-seo-site-architecture-0.10.1.zip) · [SHA-256 校验文件](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.10.1/b2b-seo-site-architecture-0.10.1.zip.sha256)
+离线安装时，下载并解压 ZIP，把整个 `b2b-seo-site-architecture` 文件夹放进 Codex 使用的用户 Skill 目录。内置安装器默认使用 `~/.codex/skills/`，配置了 `CODEX_HOME` 时使用该目录下的 `skills/`。安装后可打开新会话，用 `$b2b-seo-site-architecture` 调用。[安装 ZIP](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.11.0/b2b-seo-site-architecture-0.11.0.zip) · [SHA-256 校验文件](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.11.0/b2b-seo-site-architecture-0.11.0.zip.sha256)
 
 本 Skill 可独立安装。脚本使用 Python 3.11 或更新版本的标准库。同行页面实访需要可用的浏览器。已有的 Ahrefs 或 Semrush 导出可以直接使用，也可先从企业介绍和产品目录做起。
+
+已安装旧版时，先让 Codex 核对安装位置与本机改动，备份后再升级。旧项目按用途沿用登记过的目录，保留原有文件名和编号。
+
+## 英文站与小语种站怎么衔接
+
+先在英文站项目按下面两步规划。做完英文站后，用[小语种市场与建站规划](https://github.com/QunYu-Academy/b2b-seo-local-market)生成交接清单。将目标站文件夹作为独立的 Codex 项目打开，重新收集当地四类原表。网站架构仍用本 Skill，按当地买家的需求决定哪些页面保留、拆分、合并或新增。菜单、面包屑和设计简报里的前台文字使用目标语，中文说明留给审稿人。
 
 ## 第一步登记项目资料
 
@@ -25,9 +31,9 @@ https://github.com/QunYu-Academy/b2b-seo-site-architecture/tree/v0.10.1/skills/b
 | 资料 | 建议保留的字段 |
 | --- | --- |
 | 01 产品种子词拓词表 | 原始查询、市场或国家库、已有搜索量与关键词难度 |
-| 02 竞品排名关键词 | 同行域名、自然搜索关键词、排名位置及实际排名页面 URL |
-| 03 竞品 Top Pages | 同行页面 URL，以及可得的整页流量、排名词数量和导出口径 |
-| 04 同行网站名单 | 可比外贸 B2B 独立站的域名或官网网址 |
+| 02 同行网站名单 | 可比外贸 B2B 独立站的域名或官网网址 |
+| 03 竞品排名关键词 | 同行域名、自然搜索关键词、排名位置及实际排名页面 URL |
+| 04 竞品 Top Pages | 同行页面 URL，以及可得的整页流量、排名词数量和导出口径 |
 | 企业和产品资料 | 公司角色、产品目录、目标国家和语言、可公开的规格和供货范围 |
 
 改版时也可以给现有网站地址。手头只有产品目录时，先让 Codex 提取种子词、核验同行，再按同行说明分别要导出哪份表。课堂可用较小样本演练，正式规划保留各相关同行可取得的原表和实际覆盖范围。[资料收集与缺表处理](skills/b2b-seo-site-architecture/references/data-collection-guide.md)
@@ -35,7 +41,7 @@ https://github.com/QunYu-Academy/b2b-seo-site-architecture/tree/v0.10.1/skills/b
 ```text
 请用 $b2b-seo-site-architecture 为当前建站项目准备资料位置。
 沿用已有文件，缺的位置放到「网站架构资料」下。请登记产品种子词拓词表、
-竞品排名关键词、竞品 Top Pages、同行网站名单这四类原件，以及现有公司介绍和产品目录。
+同行网站名单、竞品排名关键词、竞品 Top Pages 这四类原件，以及现有公司介绍和产品目录。
 把用途和实际位置写进根 AGENTS.md 的「网站架构资料数据」。
 完成后列出四个位置。等我放好原表再做规划。
 ```

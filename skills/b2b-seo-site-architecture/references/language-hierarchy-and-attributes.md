@@ -1,10 +1,12 @@
-# 英文命名、应用层级与产品属性
+# 目标语命名、应用层级与产品属性
 
-## 网站内容用英文，中文服务审阅
+## 网站内容用目标语，中文服务审阅
+
+纯目标语站把所有主字段写成本地买家用语。`name_en` 只在英文站必填，非英文站可选存英文来源名。德语类目示例为 `name=Minibagger`、`name_zh=小型挖掘机`，菜单、字段、CTA 同步使用德语。主面包屑沿用 `name`，英文别名链不完整时不输出英文路径。
 
 英文站的`name`和`name_en`一致，`name_zh`单独保存中文；例如`Mini Excavators / 小型挖掘机`、`Applications / 应用方案`。导航用`label / label_zh`，CTA用`cta / cta_zh`，页面章节用同序`sections / sections_zh`，模板/模块用`name / name_zh`，字段和产品属性用`label / label_zh`。设计简报的首屏核心信息用`primary_message / primary_message_zh`。
 
-HTML先显示英文、再显示辅助中文；CSV和JSON分别保留两种语言，英文网站后续只取英文访客文案。页面用途、研究取舍、布局要求和素材缺口可以用中文解释，不能把这些内部说明当作最终英文正文。所有英文内容依据实际产品、采购任务与企业事实组织，不照字面拼接中文，也不补造规格、证书、价格或产能。
+HTML先显示目标语、再显示辅助中文；CSV和JSON分别保留两种语言，英文网站后续只取英文访客文案。页面用途、研究取舍、布局要求和素材缺口可以用中文解释，不能把这些内部说明当作最终英文正文。所有英文内容依据实际产品、采购任务与企业事实组织，不照字面拼接中文，也不补造规格、证书、价格或产能。
 
 ## 应用方案有集合层级
 
@@ -39,7 +41,7 @@ Home（首页）
 
 0.4.0属性记录包含：
 
-- `id, label, label_zh, definition, value_type, unit, measurement_note`：稳定ID、英文/中文、含义、类型（number/choice/boolean/text）、单位（无单位为空）、口径。
+- `id, label, label_zh, definition, value_type, unit, measurement_note`：稳定ID、目标语/中文、含义、类型（number/choice/boolean/text）、单位（无单位为空）、口径。
 - `keyword_ids, study_ids, evidence_ids, source_status`：来源与状态（available/partial/missing/simulation）。未访页面不能作研究证据；available须有本站资料。模拟值仅在simulation计划中使用。
 - `filter_status, filter_control, filter_page_ids, filter_options, filter_reason, filter_missing_policy`：proposed/deferred/not_applicable；range/select/multi_select/toggle/none；适用类目；选项`value,label,label_zh`；采用理由和缺值处理。未知选项为空，不填0或猜范围；缺值时保持deferred。proposed表示规划中有依据可设计，不代表筛选功能已实现。
 - `detail_bindings`：每项`template_id, field_id`，关联产品/附件模板中的具体类型字段，不只笼统指向“规格参数表”。字段中继续记录必填、单位/格式、来源、缺失处理和展示条件。

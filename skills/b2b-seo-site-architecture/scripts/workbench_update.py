@@ -62,7 +62,7 @@ def checked_handoff(folder: Path, raw: bytes | None = None) -> Row:
 
 def state_digest(data: Row, version: int = 2) -> str:
     pages = index(records(data, "pages"))
-    fields = ("id", "url", "page_type", *CHOICES_AND_RECEIPTS, "revision_review")
+    fields: tuple[str, ...] = ("id", "url", "page_type", *CHOICES_AND_RECEIPTS, "revision_review")
     if version == 2:
         fields = (*fields, *CONTEXT_CHOICES, "onpage_review_after")
     elif version != 1:

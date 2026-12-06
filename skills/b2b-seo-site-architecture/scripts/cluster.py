@@ -9,7 +9,6 @@ from itertools import chain
 import json
 import re
 import sys
-import unicodedata
 from collections import Counter
 from contextlib import contextmanager
 from pathlib import Path
@@ -18,11 +17,11 @@ from typing import Iterator
 from xml.sax.saxutils import escape
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from library import check_source_id
+from library import check_source_id, normalize as normalize
 
 VERSION = "1.1.2"
 # Keep decimal numbers, units, hyphenated model codes and diameter/size separators.
-TOKEN = re.compile(r"[^\W_]+(?:[.\-/'×][^\W_]+)*", re.UNICODE)
+TOKEN = re.compile(r"[^\W_]+(?:(?:[.\-/'×]|(?<=\d),(?=\d))[^\W_]+)*", re.UNICODE)
 
 
 def text_workbook(path: Path, rows: list[dict[str, str]], fields: list[str]) -> None:
@@ -79,10 +78,6 @@ def strings(value: object) -> dict[str, str]:
     if not all(isinstance(v, str) for v in data.values()):
         raise ValueError("Expected string values")
     return {k: str(v) for k, v in data.items()}
-
-
-def normalize(value: str) -> str:
-    return " ".join(unicodedata.normalize("NFC", value).casefold().split())
 
 
 def stable_id(*parts: str) -> str:
@@ -286,7 +281,7 @@ def semantic(path: Path, assignment: Path, out: Path) -> None:
 
 def provider(path: Path, manifest_path: Path, out: Path) -> None:
     rows = keywords(path)
-    lookup = {(r["keyword_normalized"], r["market"], r["language"]): r["keyword_id"] for r in rows}
+    lookup = {(normalize(r["keyword_original"]), r["market"], r["language"]): r["keyword_id"] for r in rows}
     config = obj(json.loads(manifest_path.read_text(encoding="utf-8-sig")))
     sources = items(config.get("sources"))
     if not sources:

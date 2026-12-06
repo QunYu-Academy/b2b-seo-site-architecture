@@ -44,7 +44,7 @@ Python 3.11+、仅标准库。所有输出写新目录。脚本不访问网页�
 - `competitors`: `id, name, domain, role, visit_status, menu_observed, summary, coverage, evidence_ids`。visit_status为`observed/partial/blocked/not_started/simulated`。可加`sample_group`（`top_competitor/low_authority_high_relevant_traffic/other`）和`selection_reason`；使用分组时必须写入选理由。权重指标名称/数值、引用域、相关流量、日期等保留原表及来源说明，未核值注明未知。模拟排名站不能冒充已访问。
 - `groups`: `id, label, buyer_task, rationale`。每条词的主组通过decisions关联；跨市场/语言建独立主组，可以用相近label表达共同主题。
 - `templates`: `id, name, mode, allowed_page_types, modules, fields, optional_modules, variants, representative_page_ids, rationale, design_order`。mode为`reusable/bespoke`；variants至少有`default`；design_order为正整数。代表页覆盖所有实际使用的变体。实例和数量从pages计算，不再手填。
-- `pages`: `id, name, name_en, parent_id, path, page_type, template_id, variant, state, offering_ids, primary_keyword_id, objective, sections, unique_content, cta, priority, fact_gaps, evidence_ids, rationale`。
+- `pages`: `id, name, name_en（仅英文站必填）, parent_id, path, page_type, template_id, variant, state, offering_ids, primary_keyword_id, objective, sections, unique_content, cta, priority, fact_gaps, evidence_ids, rationale`。
   - 只有一个根home页，parent_id为空且path为`/`；其他页面有有效父级。
   - path为不含query/fragment的站内根路径；它不必复制页面父子路径。旧站实际URL另存原始清单，不为迁就原型改旧网址。
   - page_type为`home/category_overview/category/product/attachment/application_hub/application/capability/company/resource/utility/inquiry/blog/blog_category/article`。
@@ -80,7 +80,7 @@ industry-keywords.csv使用现有词库五列：`keyword_id, keyword_original, k
 
 ## 0.4.0英文优先、应用层级与属性
 
-完整设计规格沿用0.3.0，再加[英文与属性约定](language-hierarchy-and-attributes.md)。英文站page.name与name_en一致，name_zh保存辅助中文；所有页面都含cta_zh和同序sections_zh。template/module增加name_zh，字段与navigation增加label_zh，design_brief增加primary_message_zh。keyword_analysis.category_candidates增加同序candidate_labels_zh，原始英文关键词保持不变。内部研究说明仍可用中文，访客可见的命名、CTA和章节必须以英文为主。
+完整设计规格沿用0.3.0，再加[英文与属性约定](language-hierarchy-and-attributes.md)。英文站page.name与name_en一致，name_zh保存辅助中文；所有页面都含cta_zh和同序sections_zh。template/module增加name_zh，字段与navigation增加label_zh，design_brief增加primary_message_zh。keyword_analysis.category_candidates增加同序candidate_labels_zh，原始目标市场关键词保持不变。内部研究说明仍可用中文，访客可见的命名、CTA和章节使用项目目标语。非英文站的 name_en 可省略，英文交接页地址保存在来源记录中。
 
 application详情归application_hub集合页；主导航中的详情通过可点击的集合页入口到达。只有单个独立应用且确无集合必要时可记录standalone_reason；不能绕过多个详情需要集合层级的检查。产品属性记录用product_attributes，关联类目筛选和具体详情字段，详见上述规范。这里的proposed表示规划状态，不代表网站已实现。
 

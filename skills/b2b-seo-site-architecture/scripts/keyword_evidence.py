@@ -101,7 +101,7 @@ def url_summary(rankings: list[dict[str, str]], pages: list[dict[str, str]]) -> 
 
 def rankings(keywords_path: Path, manifest_path: Path, out: Path) -> None:
     words = keywords(keywords_path)
-    known = {(r["keyword_normalized"], r["market"], r["language"]): r["keyword_id"] for r in words}
+    known = {(normalize(r["keyword_original"]), r["market"], r["language"]): r["keyword_id"] for r in words}
     manifest = obj(json.loads(manifest_path.read_text(encoding="utf-8-sig")))
     sources = manifest.get("sources")
     require(isinstance(sources, list) and bool(sources), "At least one evidence source required")
@@ -226,7 +226,7 @@ def drilldown(keywords_path: Path, term: str, out: Path) -> None:
     rows = keywords(keywords_path)
     term = normalize(term)
     require(bool(term) and TOKEN.findall(term) == [term], "Drill-down requires one literal token")
-    numeric_variant = re.compile(r"\d+(?:\.\d+)?-?" + re.escape(term) + r"\Z")
+    numeric_variant = re.compile(r"\d+(?:[.,]\d+)?-?" + re.escape(term) + r"\Z")
     variants: Counter[tuple[str, str, str, str]] = Counter()
     co_terms: Counter[tuple[str, str, str]] = Counter()
     members: list[dict[str, str]] = []
@@ -239,7 +239,7 @@ def drilldown(keywords_path: Path, term: str, out: Path) -> None:
         for i, token in enumerate(tokens):
             if token == term:
                 previous = tokens[i - 1] if i else ""
-                label = previous + " " + term if re.fullmatch(r"\d+(?:\.\d+)?", previous) else term
+                label = previous + " " + term if re.fullmatch(r"\d+(?:[.,]\d+)?", previous) else term
                 matches.add((label, "exact_token"))
             elif numeric_variant.fullmatch(token):
                 matches.add((token, "numeric_spelling_variant_not_unit_equivalence"))
