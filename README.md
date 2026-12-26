@@ -1,6 +1,6 @@
 # 外贸 B2B 网站架构规划 Skill
 
-群鱼学院 · `v0.13.0` · `$b2b-seo-site-architecture`
+群鱼学院 · `v0.14.0` · `$b2b-seo-site-architecture`
 
 给准备新建或改版外贸独立站的工厂、贸易公司和建站团队。把产品目录、关键词原表和同行页面数据交给 Codex，它会规划网站要建哪些页、每页回答什么采购问题、关键词由哪个页面和内容模块承接，并交付可逐页确认的工作台。
 
@@ -12,13 +12,13 @@
 
 ```text
 请用 $skill-installer 安装群鱼学院的外贸 B2B 网站架构规划 Skill。
-https://github.com/QunYu-Academy/b2b-seo-site-architecture/tree/v0.13.0/skills/b2b-seo-site-architecture
-请核对版本是 0.13.0，安装完成后告诉我如何调用。此次只安装。
+https://github.com/QunYu-Academy/b2b-seo-site-architecture/tree/v0.14.0/skills/b2b-seo-site-architecture
+请核对版本是 0.14.0，安装完成后告诉我如何调用。此次只安装。
 ```
 
-离线安装时，下载并解压 ZIP，把整个 `b2b-seo-site-architecture` 文件夹放进 Codex 使用的用户 Skill 目录。内置安装器默认使用 `~/.codex/skills/`，配置了 `CODEX_HOME` 时使用该目录下的 `skills/`。安装后可打开新会话，用 `$b2b-seo-site-architecture` 调用。[安装 ZIP](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.13.0/b2b-seo-site-architecture-0.13.0.zip) · [SHA-256 校验文件](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.13.0/b2b-seo-site-architecture-0.13.0.zip.sha256)
+离线安装时，下载并解压 ZIP，把整个 `b2b-seo-site-architecture` 文件夹放进 Codex 使用的用户 Skill 目录。内置安装器默认使用 `~/.codex/skills/`，配置了 `CODEX_HOME` 时使用该目录下的 `skills/`。安装后可打开新会话，用 `$b2b-seo-site-architecture` 调用。[安装 ZIP](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.14.0/b2b-seo-site-architecture-0.14.0.zip) · [SHA-256 校验文件](https://github.com/QunYu-Academy/b2b-seo-site-architecture/releases/download/v0.14.0/b2b-seo-site-architecture-0.14.0.zip.sha256)
 
-本 Skill 可独立安装。脚本使用 Python 3.11 或更新版本的标准库。同行页面实访需要可用的浏览器。已有的 Ahrefs 或 Semrush 导出可以直接使用，也可先从企业介绍和产品目录做起。
+本 Skill 可独立安装。脚本使用 Python 3.11 或更新版本的标准库。查表时如需直接读 XLSX，可选装 `openpyxl`，也可以用原表另存的 CSV。同行页面实访需要可用的浏览器。已有的 Ahrefs 或 Semrush 导出可以直接使用，也可先从企业介绍和产品目录做起。
 
 已安装旧版时，先让 Codex 核对安装位置与本机改动，备份后再升级。旧项目按用途沿用登记过的目录，保留原有文件名和编号。
 
@@ -30,6 +30,17 @@ https://github.com/QunYu-Academy/b2b-seo-site-architecture/tree/v0.13.0/skills/b
 2. **融合为 C。** 通过英文页号和 A 当前记录对照 B。逐页列保留、改造、新增、拆并与去向。交一份工作台，分别确认结构和 SEO，采用后生成差异报告。多页同组时逐页分配需求，避免重复承接。按差异在 A 上改结构，回读后再做 On-page。
 
 [四类数据怎么合、每页怎么分、如何检查采用版](skills/b2b-seo-site-architecture/references/translation-fusion.md)
+
+### 直接复制给 Codex
+
+```text
+用 $b2b-seo-site-architecture 接着做德国站。英文站已做好，先核对英文架构和已译的德语站。
+查德国 01–04，缺哪家哪张表，告诉我从哪导、存到哪。已有资料直接用。
+根据德国买家的需求，对照原有页面，做一份德国站工作台。
+列清哪些原页沿用、哪些要改结构、哪些需要新增，以及为什么。建页和 SEO 分开让我确认。
+```
+
+[只差一张表时怎么继续](skills/b2b-seo-site-architecture/references/local-market-intake.md) · 面向其他国家时把德国和德语换成自己的目标市场、语言。
 
 ## 第一步登记项目资料
 

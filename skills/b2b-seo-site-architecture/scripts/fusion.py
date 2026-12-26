@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from local_check import check_registration
 from page_confirmation import read_handoff
 from plan_records import Row, index, obj, records, require, strings, text
 from revisions import normalized_url, read_revisions
@@ -143,7 +144,7 @@ def comparison(report: Row, path: Path) -> None:
     with path.open("x", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream)
         writer.writerow(["只读核对 · 版本", "英文来源 → 译站记录与预览", "当地需求及依据", "目标页", "目标网址",
-                         "主词", "页面处理", "建页选择", "SEO 排期", "理由"])
+                         "主词", "页面处理", "建页选择", "SEO 排期", "下一步", "理由"])
         def emit(*cells: object) -> None:
             values = [str(cell) for cell in cells]
             writer.writerow(["'" + v if v.lstrip().startswith(("=", "+", "-", "@")) else v for v in values])
@@ -159,14 +160,24 @@ def comparison(report: Row, path: Path) -> None:
                 origin = " | ".join(f"{i} {sources[i].get('source_url', '')} → {sources[i]['record']} {sources[i]['url']}"
                                     for i in left)
                 tasks = " | ".join(f"{r['id']} {r['intent']}（{r['evidence']}）" for r in needs)
+                action = row.get("action")
+                step = {"update": "在译站原记录上改结构", "create": "在目标站新增",
+                        "keep": "沿用译站原记录", "defer": "暂缓建页"}.get(str(action), "核对去向，不自动删除")
+                if row.get("seo_decision") == "requested":
+                    if not row.get("seo_eligible"):
+                        step += "，先核实 SEO 范围"
+                    elif action == "keep":
+                        step += "，核对原页后优化"
+                    else:
+                        step += "，有本版建页回执后再优化"
                 emit(report["revision_id"], origin, tasks, key, row.get("url", ""), row.get("primary_keyword", ""),
                      labels.get(str(row.get("page_action")), "核实旧记录或暂缓"),
                      {"build": "要建", "skip": "不建", "pending": "待定"}.get(str(row.get("decision")), "—"),
                      "安排优化" if row.get("seo_decision") == "requested" else "暂不安排",
-                     group["reason"])
+                     step, group["reason"])
         for item in records(report, "held"):
             emit(report["revision_id"], str(item["id"]) + " " + str(item.get("source_url", "")),
-                 "", "", "", "", "翻译暂缓", "—", "—", item.get("reason", ""))
+                 "", "", "", "", "翻译暂缓", "—", "—", "按原因补齐后复查", item.get("reason", ""))
 
 
 def main() -> int:
@@ -183,10 +194,18 @@ def main() -> int:
         roles = {"draft", "adopted"} if args.preview else {"adopted"}
         require(registration is not None and registration[0] in roles,
                 "请指定已登记的草案或采用版" if args.preview else "请指定本项目已采用的 C 工作台")
-        inputs = [local_file(root, path) for path in (args.a, args.b, args.links)]
+        inputs = []
+        for path, tip in ((args.a, "先核对英文站交接和可编辑的全站译稿 A"),
+                          (args.b, "先用 local_check.py 核对本市场四类资料，按当地需求生成 B"),
+                          (args.links, "把译站记录、当地需求和目标页逐项对照，生成融合对照表")):
+            try:
+                inputs.append(local_file(root, path))
+            except (OSError, ValueError) as exc:
+                raise ValueError(f"{tip}。{exc}") from exc
         raw = [p.read_bytes() for p in inputs]
         a, b, links = [obj(json.loads(content)) for content in raw]
         report = merge(a, b, links, read_handoff(folder))
+        check_registration(root, obj(report["project"]))
         report["workbench"] = folder.relative_to(root).as_posix()
         if args.preview:
             require(args.out.lower().endswith(".csv"), "只读核对表使用 .csv")
